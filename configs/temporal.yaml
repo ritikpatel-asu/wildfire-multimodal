@@ -1,0 +1,11 @@
+# Temporal compatibility configuration.
+
+temporal_compatibility:
+  # compatibility(delta_hours) = exp(-delta_hours / half_life_hours * ln(2))  [exponential half-life decay]
+  # i.e. a post exactly half_life_hours away from the satellite observation scores 0.5.
+  half_life_hours: 6.0
+  max_considered_hours: 72.0
+  # posts strictly BEFORE the satellite detection are down-weighted further (can't corroborate
+  # a fire that hasn't been detected yet, though early smoke reports are plausible precursors)
+  pre_event_penalty: 0.7
+  pre_event_grace_hours: 2.0

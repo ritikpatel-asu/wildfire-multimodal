@@ -1,0 +1,39 @@
+# Dataset locations and acquisition parameters.
+# Paths are relative to the project root unless absolute.
+
+vision:
+  name: "wildfire-prediction-dataset"
+  source: "kaggle:abdelghaniaaba/wildfire-prediction-dataset"
+  license: "See Kaggle dataset page (verify before redistribution)"
+  raw_dir: "data/raw/vision"
+  image_size: 350
+  classes: ["nowildfire", "wildfire"]
+
+text_synthetic:
+  name: "synthetic-reddit-wildfire"
+  raw_dir: "data/synthetic/reddit_posts"
+  n_posts: 6000
+  seed: 42
+  label: "SYNTHETIC"
+
+text_real_eval:
+  name: "crisislex-t26-colorado-wildfires-2012"
+  source_url: "https://crisislex.org/data-collections.html"
+  raw_dir: "data/raw/crisislex"
+  label: "REAL"
+
+firms:
+  name: "nasa-firms-active-fire"
+  api_base: "https://firms.modaps.eosdis.nasa.gov/api"
+  raw_dir: "data/raw/firms"
+  sensors: ["VIIRS_SNPP_NRT"]
+  # historical query window for building the demo event backbone
+  regions:
+    - name: "California"
+      bbox: [-124.5, 32.4, -114.0, 42.1]
+    - name: "Oregon"
+      bbox: [-124.6, 41.9, -116.4, 46.3]
+  total_days: 90  # walked back in 5-day chunks -- FIRMS' area/csv endpoint caps a single request at 5 days
+  label: "REAL"
+
+random_seed: 42

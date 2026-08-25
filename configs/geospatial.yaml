@@ -1,0 +1,34 @@
+# Spatial compatibility / geocoding configuration.
+
+geocoding:
+  provider: "nominatim"            # OpenStreetMap Nominatim -- free, no API key, rate-limited
+  user_agent: "wildfire-multimodal-research/0.1 (contact: project-owner)"
+  rate_limit_seconds: 1.1          # Nominatim usage policy: max 1 req/sec
+  cache_path: "data/interim/geocode_cache.jsonl"
+  min_confidence: 0.4
+
+spatial_compatibility:
+  # distance (km) -> compatibility score via exponential decay: exp(-distance_km / scale_km)
+  # scale chosen per place-type since a "county" or "national forest" mention covers a much larger
+  # true area than a "city" mention -- see docs/methodology.md for the derivation.
+  #
+  # NOTE on the city/landmark scale specifically: an earlier pass used city=15, landmark=10 (i.e.
+  # "compatible" essentially only within city limits). That's calibrated for a geocoder with dense,
+  # complete town coverage. This project's demo event-linking gazetteer (src/nlp/synthetic_generator
+  # PLACES, ~67 curated towns) is nowhere near that dense across two large states -- median
+  # distance from a real FIRMS event to its nearest curated town is ~88km (see docs/data.md) -- and
+  # colloquial "near X" in a real social post is understood as "in X's general area," not "within
+  # X's city limits," which realistically spans tens of km for a small town. Widened accordingly.
+  scale_km:
+    city: 40
+    county: 60
+    state: 250
+    park_or_forest: 40
+    landmark: 25
+    unknown: 30
+  max_considered_distance_km: 500
+
+ner:
+  spacy_model: "en_core_web_sm"
+  entity_labels: ["GPE", "LOC", "FAC"]
+  min_entity_length: 3

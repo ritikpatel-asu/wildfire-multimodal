@@ -1,0 +1,8 @@
+host: "0.0.0.0"
+port: 8000
+cors_origins:
+  - "http://localhost:3000"
+  - "http://localhost:5173"
+rate_limit_per_minute: 120
+demo_mode_default: true
+mlflow_tracking_uri: "sqlite:///mlruns.db"

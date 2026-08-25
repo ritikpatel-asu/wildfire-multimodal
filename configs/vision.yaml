@@ -1,0 +1,39 @@
+# Vision track configuration (fire/no-fire classification on satellite tiles).
+
+model:
+  architecture: "resnet18"        # baseline; compare against resnet50 (see experiments.md)
+  pretrained: true
+  num_classes: 2
+  freeze_backbone_epochs: 2        # warm up the classifier head before unfreezing
+
+train:
+  image_size: 224                  # resized from native 350x350 tiles for ImageNet-pretrained backbones
+  batch_size: 64
+  epochs: 12
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  optimizer: "adamw"
+  scheduler: "cosine"
+  mixed_precision: true
+  num_workers: 2  # kept low: this machine has 16GB RAM total and was observed to hit a Windows
+  # "paging file too small" crash (error 1455) with num_workers=4 + persistent_workers + pin_memory
+  # under concurrent load -- see docs/limitations.md
+  early_stopping_patience: 4
+  val_split: 0.15
+  test_split: 0.15
+
+patching:
+  patch_size: 128
+  overlap: 0.25                    # fraction of patch_size
+  min_valid_std: 2.0                # patches with pixel std below this are treated as empty/degenerate
+  aggregation: "max_topk_mean"      # see docs/methodology.md for justification
+  topk: 3
+
+augmentation:
+  horizontal_flip: true
+  vertical_flip: true
+  rotation_degrees: 15
+  color_jitter: 0.1
+
+checkpoint_dir: "models/vision"
+mlflow_experiment: "vision_wildfire_classification"

@@ -1,0 +1,38 @@
+# Event-level fusion configuration.
+
+features:
+  - "vision_probability"
+  - "text_probability"
+  - "spatial_compatibility"
+  - "temporal_compatibility"
+  - "source_count"
+  - "location_confidence"
+  - "data_quality_score"
+
+baseline_fusion:
+  # weighted sum, weights sum to 1.0 -- interpretable reference point for the learned model
+  weights:
+    vision_probability: 0.35
+    text_probability: 0.20
+    spatial_compatibility: 0.20
+    temporal_compatibility: 0.15
+    data_quality_score: 0.10
+
+learned_fusion:
+  model: "gradient_boosting"       # scikit-learn GradientBoostingClassifier
+  # chosen over a neural fusion net: event-level feature vectors are low-dimensional (7 features)
+  # and few in number (hundreds-low thousands of events), where GBMs reliably outperform small MLPs
+  # and remain interpretable via feature importances -- see docs/methodology.md
+  n_estimators: 150
+  max_depth: 3
+  learning_rate: 0.05
+  val_split: 0.2
+  test_split: 0.2
+
+alert_thresholds:
+  low: 0.35
+  medium: 0.6
+  high: 0.8
+
+mlflow_experiment: "event_fusion"
+checkpoint_dir: "models/fusion"
